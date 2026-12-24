@@ -1,0 +1,25 @@
+name: Reusable
+
+on:
+  workflow_call:
+    inputs:
+      dockerfile_directory:
+        required: false
+        default: "."
+        type: string
+
+jobs:
+  build-image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Validate
+        run: test -f "${{ inputs.dockerfile_directory }}/Dockerfile"
+
+      - name: Build
+        run: echo "BUILD RUNS"
+
+      - name: Notify
+        if: ${{ github.event_name == 'workflow_dispatch' && !cancelled() && (failure() || success()) }}
+        run: echo "NOTIFY RUNS, status ${{ job.status }}"

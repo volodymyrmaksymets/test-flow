@@ -1,0 +1,24 @@
+name: Caller
+
+on:
+  workflow_dispatch:
+    inputs:
+      checks:
+        description: "Result of the checks job"
+        required: true
+        default: fail
+        type: choice
+        options: [fail, pass]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ inputs.checks }}" = pass
+
+  build:
+    needs: checks
+    if: ${{ !cancelled() }}
+    uses: ./.github/workflows/reusable.yml
+    with:
+      dockerfile_directory: ${{ needs.checks.result == 'success' && '.' || 'checks-failed' }}
